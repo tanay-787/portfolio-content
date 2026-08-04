@@ -1,0 +1,39 @@
+---
+title: Refind
+description: A privacy-first, on-device search app for your screenshots powered by local OCR and vector search.
+previewImage: https://raw.githubusercontent.com/tanay-787/refind/master/assets/images/favicon.png
+slug: refind
+projectType: native
+---
+
+You see something worth remembering. You take a screenshot. You move on.
+
+A few days pass. The moment you actually need it arrives — a receipt, a travel itinerary, or a quote that stopped you mid-scroll. You know precisely what you are looking for, so you open your gallery and scroll endlessly. The problem was never taking the screenshot; it was finding it again.
+
+**Refind** is not a gallery or a photo manager—it is a memory, made searchable. It enables you to type what you remember using natural language, searching the text and context inside your screenshots to surface exactly what you need.
+
+
+## Technology choices and system architecture
+
+Refind was built using <TechBadge icon="Expo" /> and <TechBadge icon="React-Native" /> to deliver a smooth, edge-to-edge native Android application experience.
+
+### On-Device Text Recognition & Privacy
+To ensure complete privacy and zero data leakage, Refind operates without cloud servers or user accounts. Text extraction is handled on-device using MLKit via <TechBadge icon="rn-mlkit-ocr" packageUrl="https://www.npmjs.com/package/rn-mlkit-ocr" />, pre-bundled with Latin and Devanagari models to process images instantly upon capture.
+
+### Hybrid Vector & Full-Text Search
+For search, Refind pairs SQLite (via <TechBadge icon="expo-sqlite" packageUrl="https://www.npmjs.com/package/expo-sqlite" />) with Full-Text Search (FTS) enabled and the <TechBadge icon="sqlite-vec" packageUrl="https://www.npmjs.com/package/sqlite-vec" /> extension for local vector embeddings. Database queries and schema management are structured using <TechBadge icon="Drizzle" /> (<TechBadge icon="drizzle-orm" packageUrl="https://www.npmjs.com/package/drizzle-orm" />), combining traditional key-phrase matching with semantic similarity.
+
+### Automated Background Processing
+Refind integrates <TechBadge icon="expo-background-task" packageUrl="https://www.npmjs.com/package/expo-background-task" />, <TechBadge icon="expo-task-manager" packageUrl="https://www.npmjs.com/package/expo-task-manager" />, and <TechBadge icon="expo-media-library" packageUrl="https://www.npmjs.com/package/expo-media-library" /> to listen for new screenshot events in the background, automatically queueing and indexing new captures without requiring manual app interaction.
+
+### Modern Mobile UI & Performance
+The user interface features fluid animations powered by <TechBadge icon="react-native-reanimated" packageUrl="https://www.npmjs.com/package/react-native-reanimated" />, edge-to-edge screen layouts via <TechBadge icon="react-native-edge-to-edge" packageUrl="https://www.npmjs.com/package/react-native-edge-to-edge" />, custom Google Fonts, and lightweight state management using <TechBadge icon="zustand" packageUrl="https://www.npmjs.com/package/zustand" />.
+
+
+## Key learnings and engineering takeaways
+
+Building Refind deepened my understanding of on-device AI engineering and local-first application architecture:
+
+- **Edge AI & On-Device Processing**: Running OCR models and vector indexing locally on mobile hardware eliminates server costs and network latency while providing total data privacy.
+- **Hybrid Local Search Engines**: Combining SQLite FTS with vector search extensions allowed me to achieve rich semantic query results on mobile devices.
+- **Background Task Management**: Handling OS permissions, background workers, and media library event triggers reliably within React Native's lifecycle.
