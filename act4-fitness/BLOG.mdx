@@ -1,18 +1,56 @@
 ---
 title: Act4 Fitness
-description: A fitness tracking application that helps users log activities, set goals, and stay on top of their health journey.
-previewImage: https://raw.githubusercontent.com/tanay-787/portfolio-content/HEAD/act4-fitness/assets/Showcase.webp
+description: A hackathon-winning fitness tracker for logging activity, steps, calories, and personal goals.
+previewImage: https://raw.githubusercontent.com/tanay-787/portfolio-content/main/act4-fitness/assets/Showcase.webp
 slug: act4-fitness
 projectType: web
 ---
 
-Act4-Fitness was built as part of KnowledgeHut upGrad’s Frontend Development Hackathon, where it emerged as the winning solution.
+Act4 Fitness was my submission to the UpGrad Frontend Development Hackathon. Built in **two days**, it was selected as a winning entry.
 
-The idea was simple — create a fitness tracking experience that feels clean and genuinely helpful for users who want to stay consistent with their goals. The focus was on building a modern, easy-to-use interface that lets users track their progress step by step without feeling overwhelmed.
+> The brief was simple: make everyday fitness progress easy to record and read at a glance, without burying a daily habit under a heavy health platform.
 
-A combination of <TechBadge icon="React"/>, <TechBadge icon="Tailwind"/>, and reusable <TechBadge icon="Shadcn-ui"/> components creates a fast and responsive UI. State management is handled using the React Context API, while the LocalStorage API is used to persist user data across sessions. <TechBadge icon="Vite"/> was chosen for bundling the web-app due to its fast build times, built-in Hot Module Replacement (HMR), and clean developer experience. Overall, Act4-Fitness is designed with accessibility and a smooth user experience in mind.
+Instead of bloating the scope, the app focuses on a tight feedback loop—log an activity, record daily steps, set a calorie burn target, and watch your progress cards and weight trend respond immediately.
 
-## Things to consider
+## The experience
 
-- The entire application was developed in 2 days (a constraint of the hackathon).
-- While the UI may seem easy to recreate using modern AI website builders, it’s important to note that this project was built at a time when such tools were not available, and shadcn/ui components were still relatively new.
+Every action feeds straight into the daily dashboard: **Activity Log** rows summarize duration and estimated calories, while live progress cards track **Steps**, **Calories Burnt**, and **Goal Weight** side by side. A dedicated stats view (`My Stats`) tracks weight history over time alongside editable body metrics.
+
+<Carousel className="w-full max-w-lg mx-auto my-8">
+  <CarouselContent>
+    <CarouselItem>
+      <MdxImage
+        src="https://raw.githubusercontent.com/tanay-787/portfolio-content/main/act4-fitness/assets/calorie-goal-set.png"
+        alt="Act4 Fitness daily calorie goal dialog"
+        className="w-full rounded-lg"
+      />
+      <span className="block text-center text-sm text-muted-foreground mt-2">
+        Setting a daily calorie burn target before logging activities
+      </span>
+    </CarouselItem>
+    <CarouselItem>
+      <MdxImage
+        src="https://raw.githubusercontent.com/tanay-787/portfolio-content/main/act4-fitness/assets/weight-graph.png"
+        alt="Act4 Fitness Recharts weight history chart"
+        className="w-full rounded-lg"
+      />
+      <span className="block text-center text-sm text-muted-foreground mt-2">
+        Weight history timeline and body metrics in My Stats
+      </span>
+    </CarouselItem>
+  </CarouselContent>
+  <CarouselPrevious />
+  <CarouselNext />
+</Carousel>
+
+## Building under a two-day constraint
+
+The frontend is built with <TechBadge icon="React" /> and bundled with <TechBadge icon="Vite" />, using <TechBadge icon="Tailwind" /> and composable <TechBadge icon="Shadcn-ui" /> primitives (built on Radix UI) for dialogs, selects, and progress indicators.
+
+- **Client-side state & persistence**: Separate `UserProvider` and `ActivityProvider` contexts via React Context keep user goals and activity logs synchronized across routes in <TechBadge icon="react-router-dom" packageUrl="https://www.npmjs.com/package/react-router-dom" />, persisting entries directly in `localStorage`.
+- **Calorie estimation & charts**: A MET-based activity dataset computes calorie expenditure from activity category and duration, while <TechBadge icon="date-fns" packageUrl="https://www.npmjs.com/package/date-fns" /> handles day-by-day navigation and <TechBadge icon="recharts" packageUrl="https://www.npmjs.com/package/recharts" /> plots the weight history curve.
+- **UI choice**: I adopted <TechBadge icon="Shadcn-ui" /> early on when most hackathon starters still defaulted to Material UI or Bootstrap, giving me full ownership over dark/light theming and component composition.
+
+## What it demonstrated
+
+Shipping under a 48-hour deadline forced clear scoping: prioritize the core logging interaction, reuse accessible primitives deliberately, and persist state locally without inventing a backend the product didn't need. It is an intentionally lightweight frontend app—not a medical-grade fitness tracker.

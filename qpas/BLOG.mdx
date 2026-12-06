@@ -1,22 +1,31 @@
 ---
-title: Question Paper Archives
-description: A centralized, role-aware question paper archive with advanced search, reusable content, and secure access controls.
-previewImage: https://raw.githubusercontent.com/tanay-787/portfolio-content/HEAD/qpas/assets/Showcase.webp
+title: QPAS
+description: A role-based archive that helps institutions organize, govern, and share past examination papers.
+previewImage: https://raw.githubusercontent.com/tanay-787/portfolio-content/main/qpas/assets/Showcase.webp
 slug: qpas
 projectType: web
 ---
 
-**QPAS** or **Question Paper Archives** was developed as the final year project for the completion of the BScIT program. The aim was to create a Proof of Concept(PoC) system that could host previous question papers in a way that is secure and controllable while being able to organize and easily distribute papers, thereby reducing the friction and inconsistencies that the students and teachers regularly face in the current traditional setup that consists of old question papers being scattered accross digital drives, physical cabinets and even inside Whatsapp Groups.
+Past examination papers are among the most valuable study material students have, yet they usually live scattered across WhatsApp groups, personal drives, and physical filing cabinets. **QPAS — Question Paper Archives System** — was my BSc IT final-year project, built to give institutions one governed repository and give students a reliable way to find papers.
 
-The system provides role-based dashboards for **Administrators**, **Teachers**, and **Students**. These roles follow a strict hierarchy where Administrators oversee Teachers, and Teachers oversee Students. Administrators create **Institutions**, which function as organizational archives. Users cannot join an Institution directly — they must first submit an **Application Form** and pass a verification process. Approval authority follows the role hierarchy, where **Administrators review and approve Teacher requests**, while **Teachers review and approve Student requests**.
+> QPAS is structured around institutional ownership and approval before access—the role hierarchy shaped the system more than the screens did.
 
-Within an Institution, Administrators design the application forms for both Teachers and Students. Teachers are responsible for creating question papers and controlling their visibility, either intra-institutional (private) or inter-institutional (public). Students primarily act as consumers; once approved, they can search and access question papers using metadata-based filtering.
+## The product model
 
-## How I Built It
+Every institution in QPAS enforces a strict three-tier hierarchy:
 
-- **Frontend**: React with React Router. I used Context API and React Query to manage application state and cached API responses for snappy UI interactions.
-- **Backend**: Node.js and Express for RESTful APIs, with secure endpoints enforcing permissions and role checks.
-- **Storage & Data**: Firebase (Firestore for metadata, Storage for files) for scalable, reliable file hosting and realtime metadata updates.
-- **Authentication**: JWT-based authentication with role information included in tokens and validated on every protected route.
-- **Deployment**: Hosted on Vercel for the frontend; backend hosted on a node server with Firebase services for data/file storage.
+- **Administrators**: Create and configure institutions, design custom application forms, and review incoming Teacher requests from the Waiting Lobby.
+- **Teachers**: Upload and manage question papers, control visibility (`private` intra-institutional vs. `public` inter-institutional), and review Student applications.
+- **Students**: Browse institutions, submit an application to join, and—once approved—search and filter accessible papers by subject, degree, examination type (`Regular` / `ATKT`), access level, and creator.
 
+## How it is built
+
+- **Frontend**: <TechBadge icon="React" />, <TechBadge icon="Vite" />, and <TechBadge icon="Tailwind" /> paired with <TechBadge icon="react-router-dom" packageUrl="https://www.npmjs.com/package/react-router-dom" />, React Context, and <TechBadge icon="@tanstack/react-query" packageUrl="https://www.npmjs.com/package/@tanstack/react-query" /> for cached archive queries and instant client-side filtering.
+- **Backend**: <TechBadge icon="Node" /> and <TechBadge icon="Express" /> expose role-guarded REST routes (`institutionRoutes`, `waitingLobbyRoutes`, `memberRoutes`, `questionPaperRoutes`, `profileRoutes`) deployed on <TechBadge icon="Vercel" />.
+- **Storage & Auth**: <TechBadge icon="Firebase" /> (Firestore for institution, membership, and paper metadata; Firebase Storage via `firebase-admin` signed URLs for uploaded documents) paired with <TechBadge icon="jsonwebtoken" packageUrl="https://www.npmjs.com/package/jsonwebtoken" /> middleware validating role claims on every protected action.
+
+Uploading a paper is never just a raw file post: the API verifies the caller's role and institution membership, uploads the file into scoped Storage, and records its metadata and visibility policy in Firestore.
+
+## What I learned
+
+QPAS was my first substantial exercise in designing around **permissions, membership approval, and multi-tenant data boundaries** rather than treating every signed-in user the same. It is an academic proof of concept rather than a production university records system, and it gave me a lasting foundation in authorization-driven full-stack design.

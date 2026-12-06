@@ -1,11 +1,39 @@
 ---
 title: VoiceQuery
-description:  AI-powered Android app that enables users to talk with their local files and Website URLs.
-previewImage: https://raw.githubusercontent.com/tanay-787/portfolio-content/HEAD/act4-fitness/assets/Showcase.webp
+description: A voice-first document companion that briefs you, answers follow-up questions, and points back to the source.
+previewImage: https://raw.githubusercontent.com/tanay-787/portfolio-content/main/voice-query/assets/Showcase.png
 slug: voice-query
 projectType: native
 ---
 
-VoiceQuery was build as an exploratory project to understand practical AI applications and to experiment with agentic AI patterns.
+Long documents make the reader do all the upfront work: decide where to start, hunt for what matters, and translate vague questions into keyword searches. **VoiceQuery** explores a different starting point.
 
-VoiceQuery is a cross-platform mobile application engineered to provide seamless voice-based document analysis and retrieval. Users upload documents, then interact with them using voice commands and natural language queries. The system transcribes speech, processes queries against document context, and delivers synthesized responses—all within a single integrated workflow.
+> Add a document, hear a short spoken orientation, and keep investigating by voice—with every answer anchored back to the supporting page.
+
+## The product idea
+
+VoiceQuery is a mobile document companion for dense PDFs and long-form material. Opening a document triggers a concise spoken briefing; from there, you ask follow-up questions naturally while reading, and citations automatically navigate the PDF viewer to the referenced page so nothing is taken on trust.
+
+This remains an active product hypothesis rather than a claim that voice beats reading or typing—the goal is to test whether a synchronized briefing, voice loop, and source-jumping reader genuinely reduces friction on complex documents.
+
+## How the voice loop works
+
+- **Mobile client**: Built with <TechBadge icon="React-Native" />, <TechBadge icon="Expo" />, and <TechBadge icon="TypeScript" />, combining <TechBadge icon="react-native-pdf" packageUrl="https://www.npmjs.com/package/react-native-pdf" />, <TechBadge icon="Skia" />, <TechBadge icon="SQLite" />, and <TechBadge icon="zustand" packageUrl="https://www.npmjs.com/package/zustand" />. Microphone audio streams via <TechBadge icon="expo-audio" packageUrl="https://www.npmjs.com/package/expo-audio" /> over a multiplexed <TechBadge icon="WebSockets" /> connection (`/ws/session/{doc_id}`) as **16 kHz Int16 mono PCM** alongside JSON control frames (`SESSION_READY`, `TRANSCRIPTION`, `NAVIGATE_PAGE`, `SET_READING_POSITION`, `INTERRUPT`).
+- **Intelligence server**: A <TechBadge icon="Python" /> / <TechBadge icon="FastAPI" /> backend runs a <TechBadge icon="Pipecat" /> pipeline coordinating Silero VAD, <TechBadge icon="Azure Speech" /> STT & TTS, and <TechBadge icon="Azure AI Foundry" /> / <TechBadge icon="OpenAI" /> reasoning grounded against document chunks stored in <TechBadge icon="Azure Cosmos DB" />.
+- **Out-of-band citations**: As the reader scrolls, `SET_READING_POSITION` biases retrieval toward the active page. On the way back, a custom `CitationSplitterProcessor` sits between the LLM and TTS—stripping `[PAGE: X]` markers from spoken audio while emitting an immediate `CitationEventFrame` (`NAVIGATE_PAGE`) so the PDF auto-scrolls before speech finishes.
+
+## The less visible engineering
+
+On iOS, microphone capture and speaker playback compete for the shared CoreAudio session (`AVAudioSessionCategoryRecord` silences playback). To prevent acoustic echo loops and hardware contention errors (`560227702`), VoiceQuery enforces explicit **half-duplex turn boundaries**:
+
+```text
+Mic Stream (16kHz PCM) ─▶ BOT_STARTED_SPEAKING ─▶ Pause Mic
+     ▲                                                 │
+     └── 150ms Teardown Cooldown ◀── AVPlayer WAV ◀────┘
+```
+
+Keeping `keepAudioSessionActive: true` on `createAudioPlayer` prevents background session deactivation, and waiting **150 ms** after `didJustFinish` gives `AVAudioEngine` clean hardware handoff back to recording.
+
+## Current status
+
+VoiceQuery is under active development across iOS and Android. The next milestone isn't adding more surface area—it is putting the synchronized voice briefing and citation loop in front of real documents to see where voice genuinely earns its keep.

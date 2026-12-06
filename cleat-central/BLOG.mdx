@@ -1,58 +1,96 @@
 ---
 title: CleatCentral
-description: A niche e-commerce platform helping football players find the right boots, with modern UI and theme-aware branding.
-previewImage: https://raw.githubusercontent.com/tanay-787/portfolio-content/HEAD/cleat-central/assets/Showcase.webp
+description: A MERN e-commerce capstone focused on helping football players choose boots by surface, fit, and style.
+previewImage: https://raw.githubusercontent.com/tanay-787/portfolio-content/main/cleat-central/assets/Showcase.webp
 slug: cleat-central
 projectType: web
 ---
 
-When I built **CleatCentral** as my capstone project for the Full-Stack Development Bootcamp, I didn’t want it to be *just another e-commerce clone*. I wanted to build something that felt modern, polished, and actually solved a niche problem — helping young football athletes find the right boots for them.
+Football boots are not interchangeable. Pitch surface (`FG`, `MG`, `TF`, `SG`, `IC`), collar height (`High-Top` vs. `Low-Top`), and brand fit all change how a boot performs. I built **CleatCentral** as my capstone for UpGrad's Full-Stack Developer Bootcamp to make those buying decisions clear instead of shipping another generic e-commerce clone.
 
-## The Separation
+> The project received **38/40** in its bootcamp evaluation.
 
-Buying football cleats online can be tricky. You don’t just pick a size and brand — you need to think about playing surface, boot height, and style. Most e-commerce sites don’t make this decision-making process easy. That’s where CleatCentral steps in: a **football-focused shopping platform** that not only sells cleats but also educates players about the right choice for their game.
+## Beyond a basic storefront
 
-## Key Features
+The catalogue lets players combine brand, playing surface, and shoe-height filters alongside search and price sorting, then drill into multi-angle product pages, cart management, and user profiles.
 
-Beyond the standard shopping features, I added some UI touches to elevate the user experience:
+- **Multi-angle Product Carousel**: Product detail pages showcase multiple boot angles in an interactive carousel alongside UK sizing and surface specs.
 
-- **Product Carousel** – On product detail pages, users can browse through multiple product views in a clean, interactive carousel.
+<MdxImage
+  src="https://raw.githubusercontent.com/tanay-787/portfolio-content/main/cleat-central/assets/product-carousal.webp"
+  alt="CleatCentral product detail image carousel"
+  className="w-full max-w-lg mx-auto"
+/>
+<span className="block text-center text-sm text-muted-foreground -mt-4 mb-8">
+  Multi-angle carousel on the product details view
+</span>
 
-     <img src="https://raw.githubusercontent.com/tanay-787/portfolio-content/HEAD/cleat-central/assets/product-carousal.webp" alt="CleatCentral: Product Display Carousel" className="rounded-lg" />
-<p className="text-center text-sm text-muted-foreground -mt-2 mb-8">Carousel on Product Details page for different product views</p>
+- **Dynamic Theme-Aware Branding**: Both the **wordmark logo and browser favicon** adapt automatically to light and dark theme preferences (including OS theme detection).
 
-- **Dynamic Theme-Aware Branding** – Both the **logo and favicon automatically adapt** to light or dark theme preferences. The system even detects OS theme settings for a personalized experience.
-
- <Carousel className="w-full max-w-md mx-auto my-8">
+<Carousel className="w-full max-w-md mx-auto my-8">
   <CarouselContent>
     <CarouselItem>
-      <img src="https://raw.githubusercontent.com/tanay-787/portfolio-content/HEAD/cleat-central/assets/branding-light.webp" alt="CleatCentral Branding - Light Mode" className="rounded-lg" />
-      <p className="text-center text-sm text-muted-foreground mt-2">Dynamic theme-aware branding (Light Mode)</p>
+      <MdxImage
+        src="https://raw.githubusercontent.com/tanay-787/portfolio-content/main/cleat-central/assets/branding-light.webp"
+        alt="CleatCentral branding in Light Mode"
+        className="w-full rounded-lg"
+      />
+      <span className="block text-center text-sm text-muted-foreground mt-2">
+        Theme-aware branding (Light Mode)
+      </span>
     </CarouselItem>
     <CarouselItem>
-      <img src="https://raw.githubusercontent.com/tanay-787/portfolio-content/HEAD/cleat-central/assets/branding-dark.webp" alt="CleatCentral Branding - Dark Mode" className="rounded-lg" />
-      <p className="text-center text-sm text-muted-foreground mt-2">Dynamic theme-aware branding (Dark Mode)</p>
+      <MdxImage
+        src="https://raw.githubusercontent.com/tanay-787/portfolio-content/main/cleat-central/assets/branding-dark.webp"
+        alt="CleatCentral branding in Dark Mode"
+        className="w-full rounded-lg"
+      />
+      <span className="block text-center text-sm text-muted-foreground mt-2">
+        Theme-aware branding (Dark Mode)
+      </span>
     </CarouselItem>
   </CarouselContent>
   <CarouselPrevious />
   <CarouselNext />
 </Carousel>
 
-
-- **“Know Your Boots” Blog** – A unique guide that breaks down boot types (Firm Ground, Turf, Indoor, etc.) and styles (High-Top vs. Low-Top).
+- **“Know Your Boots” Guide**: An in-app reference explaining playing surfaces and boot heights so players can decode product labels before filtering the catalogue.
 
 <Carousel className="w-full max-w-md mx-auto my-8">
-      <CarouselContent>
-        <CarouselItem>
-          <img src="https://raw.githubusercontent.com/tanay-787/portfolio-content/HEAD/cleat-central/assets/surface-type.webp" alt="Know Your Boots - Surface types" className="rounded-lg" />
-          <p className="text-center text-sm text-muted-foreground mt-2">Know Your Boots - Surface types</p>
-        </CarouselItem>
-        <CarouselItem>
-          <img src="https://raw.githubusercontent.com/tanay-787/portfolio-content/HEAD/cleat-central/assets/boot-styles.webp" alt="Know Your Boots - Boot styles" className="rounded-lg" />
-          <p className="text-center text-sm text-muted-foreground mt-2">Know Your Boots - Boot styles</p>
-        </CarouselItem>
-      </CarouselContent>
+  <CarouselContent>
+    <CarouselItem>
+      <MdxImage
+        src="https://raw.githubusercontent.com/tanay-787/portfolio-content/main/cleat-central/assets/surface-type.webp"
+        alt="Know Your Boots surface types guide"
+        className="w-full rounded-lg"
+      />
+      <span className="block text-center text-sm text-muted-foreground mt-2">
+        Know Your Boots — Surface types
+      </span>
+    </CarouselItem>
+    <CarouselItem>
+      <MdxImage
+        src="https://raw.githubusercontent.com/tanay-787/portfolio-content/main/cleat-central/assets/boot-styles.webp"
+        alt="Know Your Boots boot styles guide"
+        className="w-full rounded-lg"
+      />
+      <span className="block text-center text-sm text-muted-foreground mt-2">
+        Know Your Boots — Boot styles
+      </span>
+    </CarouselItem>
+  </CarouselContent>
   <CarouselPrevious />
   <CarouselNext />
-    </Carousel>
+</Carousel>
 
+## The stack
+
+CleatCentral splits cleanly across a MERN architecture:
+
+- **Frontend**: <TechBadge icon="React" /> and <TechBadge icon="Vite" /> with <TechBadge icon="Tailwind" /> and <TechBadge icon="Shadcn-ui" /> for UI primitives, <TechBadge icon="react-router-dom" packageUrl="https://www.npmjs.com/package/react-router-dom" /> for routing, and React Context for auth and cart state.
+- **Backend & Data**: <TechBadge icon="Node" /> and <TechBadge icon="Express" /> expose separated user, product, cart, and profile routes backed by <TechBadge icon="MongoDB" /> and <TechBadge icon="mongoose" packageUrl="https://www.npmjs.com/package/mongoose" />.
+- **Auth**: Token-based authentication using <TechBadge icon="jsonwebtoken" packageUrl="https://www.npmjs.com/package/jsonwebtoken" /> stored in `HttpOnly` cookies with `bcryptjs` password hashing.
+
+## Scope and learning
+
+The implemented shopping flow reaches cart management; checkout, order tracking, receipts, and order history were intentionally left out of scope rather than faked as finished features. Building CleatCentral anchored my full-stack fundamentals—and reinforced that honest, well-defined product scope beats overclaiming.
