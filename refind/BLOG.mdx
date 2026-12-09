@@ -18,21 +18,39 @@ Refind is an open-source Android app built with <TechBadge icon="React-Native" /
 
 - **In-tree Kotlin OCR module**: I wrote a custom Expo native module, <TechBadge icon="expo-mlkit-ocr" repoUrl="https://github.com/tanay-787/refind/tree/master/modules/expo-mlkit-ocr" />, using Kotlin coroutines and JSI bindings over bundled offline Google ML Kit models (**Latin** and **Devanagari** scripts) for zero-network, high-throughput extraction.
 - **Dual-leg FTS5 retrieval**: Instead of shipping a heavy embedding model for text that users recall literally, extracted text lives in <TechBadge icon="SQLite" /> via <TechBadge icon="expo-sqlite" packageUrl="https://www.npmjs.com/package/expo-sqlite" /> and <TechBadge icon="Drizzle" /> (<TechBadge icon="drizzle-orm" packageUrl="https://www.npmjs.com/package/drizzle-orm" />). Queries run across both standard **SQLite FTS5** (prefix matching) and a **trigram index** (fuzzy/partial recall), reranked at query time.
-- **Native Android UX**: Built with <TechBadge icon="heroui-native" packageUrl="https://www.npmjs.com/package/heroui-native" />, <TechBadge icon="uniwind" packageUrl="https://www.npmjs.com/package/uniwind" />, <TechBadge icon="react-native-reanimated" packageUrl="https://www.npmjs.com/package/react-native-reanimated" />, and <TechBadge icon="zustand" packageUrl="https://www.npmjs.com/package/zustand" /> for fluid pinch-to-zoom, pan, and on-demand region OCR.
+- **Native Android UX**: Built with <TechBadge icon="react-native-gesture-handler" packageUrl="https://www.npmjs.com/package/react-native-gesture-handler" /> <TechBadge icon="uniwind" packageUrl="https://www.npmjs.com/package/uniwind" />, <TechBadge icon="react-native-reanimated" packageUrl="https://www.npmjs.com/package/react-native-reanimated" />, for fluid pinch-to-zoom, pan, and on-demand region OCR.
 
 ## Making a large library durable
 
-A real phone carries thousands of screenshots. Indexing them in one foreground pass would freeze the UI and lose work if Android kills the process. Refind separates <TechBadge icon="expo-media-library" packageUrl="https://www.npmjs.com/package/expo-media-library" /> discovery from a SQLite-backed **JobJournal** DAG orchestrated across foreground and background execution via <TechBadge icon="expo-task-manager" packageUrl="https://www.npmjs.com/package/expo-task-manager" /> and <TechBadge icon="expo-background-task" packageUrl="https://www.npmjs.com/package/expo-background-task" />:
+A real phone carries thousands of screenshots. Indexing them in one foreground pass would freeze the UI and lose work if Android kills the process. Refind separates <TechBadge icon="expo-media-library" packageUrl="https://www.npmjs.com/package/expo-media-library" /> discovery from a SQLite-backed **JobJournal** DAG orchestrated across foreground and background execution via <TechBadge icon="expo-task-manager" packageUrl="https://www.npmjs.com/package/expo-task-manager" /> and <TechBadge icon="expo-background-task" packageUrl="https://www.npmjs.com/package/expo-background-task" /> and <TechBadge icon="zustand" packageUrl="https://www.npmjs.com/package/zustand" />:
 
-```text
-MediaStore Discovery ─▶ Intake & Dedupe ─▶ Durable Stage DAG (JobJournal)
-  ┌──────────────────────────────────────────────────────────────────────┐
-  │ 02-ocr (ML Kit) ─▶ 03-postprocess ─▶ 05-keywords ─▶ 06-index_fts5    │
-  └──────────────────────────────────────────────────────────────────────┘
+```
+Android MediaStore (Screenshots)
+               │
+               ▼
+   [01 Source Discovery] ──> [02 Intake & Metadata Batching]
+                                        │
+                                        ▼
+                              DURABLE STAGE DAG
+                              ┌──────────────────────────────────┐
+                              │  [Stage 01: Native OCR]          │ (expo-mlkit-ocr Kotlin/JSI)
+                              │             │                    │
+                              │             ▼                    │
+                              │  [Stage 02: Postprocess]         │ (Cleaning, Script Detection)
+                              │             │                    │
+                              │             ▼                    │
+                              │  [Stage 03: Keywords]            │ (TF-IDF & Token Expansion)
+                              │             │                    │
+                              │             ▼                    │
+                              │  [Stage 04: Index FTS5]          │ (Trigram + Standard FTS5)
+                              └──────────────────────────────────┘
+                                        │
+                                        ▼
+                           [Query-Conditioned Recall Search]
 ```
 
 Each stage tracks lease-based state and retries independently in SQLite, while Android foreground-service notifications keep progress visible with live **Pause / Resume** controls.
 
 ## What I took away
 
-The hard problem wasn't adding a search bar—it was making local indexing crash-resilient on mobile hardware and tuning text retrieval to feel immediate. Refind taught me to reach for the smallest deterministic architecture (native Kotlin JSI + SQLite FTS5 + a durable local DAG) that solves the real problem cleanly.
+The hard problem was making local indexing crash-resilient on mobile hardware and tuning text retrieval to feel immediate. Refind taught me to reach for the smallest deterministic architecture (native Kotlin JSI + SQLite FTS5 + a durable local DAG) that solves the real problem cleanly.
