@@ -10,19 +10,20 @@ projectType: native
 
 You take a screenshot because something in it matters—a receipt, an itinerary, a code snippet, a quote that stopped you mid-scroll. Days later, you remember the words inside it, not the date you took it. Scrolling an infinite grid of thumbnails is a poor match for how human memory works.
 
-**Refind** indexes the text inside your screenshots entirely on your phone so you can retrieve any capture in milliseconds using words, phrases, or partial fragments.
+**Refind** indexes the text inside your screenshots entirely on your phone so you can retrieve any capture in milliseconds using words, phrases, or partial fragments—with zero network permissions.
 
 ## The engineering
 
 Refind is an open-source Android app built with <TechBadge icon="React-Native" />, <TechBadge icon="Expo" />, and <TechBadge icon="TypeScript" />.
 
-- **In-tree Kotlin OCR module**: I wrote a custom Expo native module, <TechBadge icon="expo-mlkit-ocr" repoUrl="https://github.com/tanay-787/refind/tree/master/modules/expo-mlkit-ocr" />, using Kotlin coroutines and JSI bindings over bundled offline Google ML Kit models (**Latin** and **Devanagari** scripts) for zero-network, high-throughput extraction.
-- **Dual-leg FTS5 retrieval**: Instead of shipping a heavy embedding model for text that users recall literally, extracted text lives in <TechBadge icon="SQLite" /> via <TechBadge icon="expo-sqlite" packageUrl="https://www.npmjs.com/package/expo-sqlite" /> and <TechBadge icon="Drizzle" /> (<TechBadge icon="drizzle-orm" packageUrl="https://www.npmjs.com/package/drizzle-orm" />). Queries run across both standard **SQLite FTS5** (prefix matching) and a **trigram index** (fuzzy/partial recall), reranked at query time.
-- **Native Android UX**: Built with <TechBadge icon="react-native-gesture-handler" packageUrl="https://www.npmjs.com/package/react-native-gesture-handler" /> <TechBadge icon="uniwind" packageUrl="https://www.npmjs.com/package/uniwind" />, <TechBadge icon="react-native-reanimated" packageUrl="https://www.npmjs.com/package/react-native-reanimated" />, for fluid pinch-to-zoom, pan, and on-demand region OCR.
+- **In-tree Kotlin OCR module**: I wrote a custom Expo native module, <TechBadge icon="expo-mlkit-ocr" repoUrl="https://github.com/tanay-787/refind/tree/master/modules/expo-mlkit-ocr" />, using Kotlin coroutines and JSI bindings over the bundled offline Google ML Kit **Latin** model. Landscape screenshots are tiled in memory with a singleton `TextRecognizer` and explicit `bitmap.recycle()`, avoiding temp JPEG encode/decode round-trips and capping native heap growth.
+- **Dual-leg FTS5 retrieval**: Instead of shipping a heavy embedding model for text that users recall literally, extracted text lives in <TechBadge icon="SQLite" /> via <TechBadge icon="expo-sqlite" packageUrl="https://www.npmjs.com/package/expo-sqlite" /> and <TechBadge icon="Drizzle" /> (<TechBadge icon="drizzle-orm" packageUrl="https://www.npmjs.com/package/drizzle-orm" />). Queries run across both standard **SQLite FTS5** (quoted prefix matching ordered by `bm25`) and a **trigram index** (fuzzy/partial recall), reranked at query time.
+- **Zero-network privacy hardening**: A custom Expo config plugin strips `INTERNET`, `ACCESS_NETWORK_STATE`, `SYSTEM_ALERT_WINDOW`, and biometric permissions (`19 → 14` manifest permissions), removes Google DataTransport uploaders, and drops the encrypted Google Dependency Info block.
+- **Native Android UX**: Built with <TechBadge icon="react-native-gesture-handler" packageUrl="https://www.npmjs.com/package/react-native-gesture-handler" />, <TechBadge icon="uniwind" packageUrl="https://www.npmjs.com/package/uniwind" />, and <TechBadge icon="react-native-reanimated" packageUrl="https://www.npmjs.com/package/react-native-reanimated" /> for fluid pinch-to-zoom, pan, and on-demand region OCR.
 
 ## Making a large library durable
 
-A real phone carries thousands of screenshots. Indexing them in one foreground pass would freeze the UI and lose work if Android kills the process. Refind separates <TechBadge icon="expo-media-library" packageUrl="https://www.npmjs.com/package/expo-media-library" /> discovery from a SQLite-backed **JobJournal** DAG orchestrated across foreground and background execution via <TechBadge icon="expo-task-manager" packageUrl="https://www.npmjs.com/package/expo-task-manager" /> and <TechBadge icon="expo-background-task" packageUrl="https://www.npmjs.com/package/expo-background-task" /> and <TechBadge icon="zustand" packageUrl="https://www.npmjs.com/package/zustand" />:
+A real phone carries thousands of screenshots. Indexing them in one foreground pass would freeze the UI and lose work if Android kills the process. Refind separates <TechBadge icon="expo-media-library" packageUrl="https://www.npmjs.com/package/expo-media-library" /> discovery from a SQLite-backed **JobJournal** DAG orchestrated across foreground and background execution via <TechBadge icon="expo-task-manager" packageUrl="https://www.npmjs.com/package/expo-task-manager" />, <TechBadge icon="expo-background-task" packageUrl="https://www.npmjs.com/package/expo-background-task" />, and <TechBadge icon="zustand" packageUrl="https://www.npmjs.com/package/zustand" />:
 
 ```
 Android MediaStore (Screenshots)
@@ -31,26 +32,34 @@ Android MediaStore (Screenshots)
    [01 Source Discovery] ──> [02 Intake & Metadata Batching]
                                         │
                                         ▼
-                              DURABLE STAGE DAG
-                              ┌──────────────────────────────────┐
-                              │  [Stage 01: Native OCR]          │ (expo-mlkit-ocr Kotlin/JSI)
-                              │             │                    │
-                              │             ▼                    │
-                              │  [Stage 02: Postprocess]         │ (Cleaning, Script Detection)
-                              │             │                    │
-                              │             ▼                    │
-                              │  [Stage 03: Keywords]            │ (TF-IDF & Token Expansion)
-                              │             │                    │
-                              │             ▼                    │
-                              │  [Stage 04: Index FTS5]          │ (Trigram + Standard FTS5)
-                              └──────────────────────────────────┘
+                              DURABLE 3-STAGE DAG
+                              ┌──────────────────────────────────────┐
+                              │  [Stage 01: Native OCR]              │ (expo-mlkit-ocr, in-memory tiling)
+                              │             │                        │
+                              │             ▼                        │
+                              │  [Stage 02: Postprocess]             │ (Cleaning & normalization)
+                              │             │                        │
+                              │             ▼                        │
+                              │  [Stage 03: Index FTS5]              │ (In-memory tokens + single txn)
+                              └──────────────────────────────────────┘
                                         │
                                         ▼
                            [Query-Conditioned Recall Search]
 ```
 
-Each stage tracks lease-based state and retries independently in SQLite, while Android foreground-service notifications keep progress visible with live **Pause / Resume** controls.
+Each stage tracks lease-based state and retries independently in SQLite, while Android foreground-service notifications keep progress visible with live **Pause / Resume** controls. Token expansion now runs in memory during `index_fts` inside a single `BEGIN`/`COMMIT` transaction, replacing an earlier redundant keywords stage (`452,248` rows removed).
+
+## On-device benchmarks
+
+Measured on a Realme RMX3867 (Android 14, ~8 GB RAM) across a real **4,097-screenshot** library (`1,827` portrait, `2,270` landscape tiled) with R8 minification enabled:
+
+- **Indexing throughput**: `617.2 ms` mean end-to-end (`1.62` screenshots/sec, down from `1,427.3 ms` / `0.70/s`), completing `12,291 / 12,291` stage executions with **0 failures**.
+- **OCR latency (p50)**: `429 ms` portrait (`-6.5%`) and `574 ms` landscape tiled (`2.34×` faster p50, `9.1×` faster p99 from `8,412 ms` to `926 ms`).
+- **Search latency**: `10 ms` p50 / `93 ms` p95 total (`18.1×` faster p50 vs `181 ms`), with reranking down to `1 ms` p50 (`143 ms` before).
+- **Footprint**: Release APK `68.47 → 58.12 MB` (`-15.1%`), compressed DEX `16.54 → 6.74 MB` (`-59.2%`), SQLite DB `49.87 → 29.43 KB/shot` (`-41.0%`), and `TOTAL PSS` memory `1,089 → 401.6 MB` (`-63.1%`).
+
+An offline regression harness (`scripts/eval-search.mjs`) over Node's built-in `node:sqlite` verifies retrieval quality (`Hit@1 78.8% → 97.0%`, `Hit@3 81.8% → 100.0%`, `MRR 0.803 → 0.985`, `0` syntax errors).
 
 ## What I took away
 
-The hard problem was making local indexing crash-resilient on mobile hardware and tuning text retrieval to feel immediate. Refind taught me to reach for the smallest deterministic architecture (native Kotlin JSI + SQLite FTS5 + a durable local DAG) that solves the real problem cleanly.
+The hard problem was making local indexing crash-resilient on mobile hardware and tuning text retrieval to feel immediate. Measuring on a real 4,097-shot library turned assumptions into concrete wins—removing a whole pipeline stage, moving image tiling into Kotlin, and verifying zero network egress directly from the compiled APK.
